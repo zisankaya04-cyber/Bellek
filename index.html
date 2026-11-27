@@ -8,7 +8,9 @@
 <title></title>
 
 <style>
-* { box-sizing: border-box; }
+* {
+    box-sizing: border-box;
+}
 
 body {
     margin: 0;
@@ -99,17 +101,17 @@ button {
     <div id="intro">
 
         <p>
-        Deneye başlamadan önce yönergeleri dikkatlice okuyunuz.
+            Deneye başlamadan önce yönergeleri dikkatlice okuyunuz.
         </p>
 
         <p>
-        İlk aşamada ekranda çeşitli resimler gösterilecektir.
-        Her resmi dikkatlice inceleyiniz.
+            İlk aşamada ekranda çeşitli resimler gösterilecektir.
+            Her resmi dikkatlice inceleyiniz.
         </p>
 
         <p>
-        İkinci aşamada bazı resimleri daha önce görüp
-        görmediğinize karar vermeniz istenecektir.
+            İkinci aşamada bazı resimleri daha önce görüp
+            görmediğinize karar vermeniz istenecektir.
         </p>
 
         <button class="start" onclick="startExperiment()">
@@ -118,13 +120,14 @@ button {
 
     </div>
 
+
     <div id="imageArea">
 
         <h2 id="stageTitle"></h2>
 
         <div id="progress"></div>
 
-        <img id="experimentImage" src="" alt="Deney resmi">
+        <img id="experimentImage" src="" alt="">
 
         <div id="question"></div>
 
@@ -144,6 +147,7 @@ button {
 
     </div>
 
+
     <div id="finished" style="display:none">
 
         <p>Katılımınız için teşekkür ederiz.</p>
@@ -155,6 +159,7 @@ button {
     </div>
 
 </div>
+
 
 <script>
 
@@ -206,8 +211,7 @@ function startExperiment() {
 
     document.getElementById("imageArea").style.display = "block";
 
-    document.getElementById("stageTitle").innerText =
-        "1. Aşama";
+    document.getElementById("stageTitle").innerText = "";
 
     showStudyImages();
 
@@ -257,8 +261,7 @@ async function showStudyImages() {
 
 function startRecognitionTest() {
 
-    document.getElementById("stageTitle").innerText =
-        "2. Aşama";
+    document.getElementById("stageTitle").innerText = "";
 
     document.getElementById("question").innerText =
         "Bu resmi daha önce gördünüz mü?";

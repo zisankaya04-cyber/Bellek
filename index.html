@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -172,22 +173,19 @@ button {
 <script>
 
 // ---------------------------------
-// RESİMLERİN DOSYA İSİMLERİ
+// 180 ÖĞRENME RESMİ
+// Resim1.jpg - Resim180.jpg
 // ---------------------------------
 
-// İlk resim resim.jpg
-// Diğerleri resim2.jpg - resim180.jpg
-
-const studyImages = [
-    "resim.jpg",
-    ...Array.from(
-        {length: 179},
-        (_, i) => `resim${i + 2}.jpg`
-    )
-];
+const studyImages = Array.from(
+    {length: 180},
+    (_, i) => `Resim${i + 1}.jpg`
+);
 
 
-// 20 yanlış (yeni) resim
+// ---------------------------------
+// 20 YENİ (ÇELDİRİCİ) RESİM
+// ---------------------------------
 
 const falseImages = Array.from(
     {length: 20},
@@ -203,7 +201,6 @@ let testImages = [];
 let currentIndex = 0;
 let results = [];
 
-let studyStartTime;
 let testStartTime;
 
 
@@ -239,8 +236,6 @@ function startExperiment() {
 
     document.getElementById("stageTitle").innerText =
         "1. Aşama: Resimleri İnceleyiniz";
-
-    studyStartTime = new Date();
 
     showStudyImages();
 
@@ -292,7 +287,7 @@ async function showStudyImages() {
 
 
 // ---------------------------------
-// 2. AŞAMA: TANİMA TESTİ
+// 2. AŞAMA: TANIMA TESTİ
 // ---------------------------------
 
 function startRecognitionTest() {
@@ -305,23 +300,15 @@ function startRecognitionTest() {
 
     document.getElementById("buttons").style.display = "block";
 
-    testStartTime = new Date();
-
-    // 180 eski resim
-
     const oldImages = studyImages.map(name => ({
         name: name,
         type: "old"
     }));
 
-    // 20 yeni resim
-
     const newImages = falseImages.map(name => ({
         name: name,
         type: "new"
     }));
-
-    // 200 resmi birleştir ve karıştır
 
     testImages = shuffle([
         ...oldImages,

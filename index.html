@@ -7,6 +7,9 @@
 
 <title></title>
 
+<!-- Excel oluşturmak için SheetJS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
 <style>
 * {
     box-sizing: border-box;
@@ -32,6 +35,17 @@ body {
 p {
     font-size: 18px;
     line-height: 1.7;
+}
+
+input {
+    padding: 14px;
+    font-size: 17px;
+    border-radius: 8px;
+    border: none;
+    width: 80%;
+    max-width: 350px;
+    margin: 15px;
+    text-align: center;
 }
 
 button {
@@ -98,11 +112,20 @@ button {
 
 <div class="container">
 
+    <!-- GİRİŞ EKRANI -->
+
     <div id="intro">
 
         <p>
-            Deneye başlamadan önce yönergeleri dikkatlice okuyunuz.
+            Deneye başlamadan önce lütfen katılımcı kodunuzu giriniz.
         </p>
+
+        <input
+            type="text"
+            id="participantName"
+            placeholder="Katılımcı kodu"
+            autocomplete="off"
+        >
 
         <p>
             İlk aşamada ekranda çeşitli resimler gösterilecektir.
@@ -118,8 +141,12 @@ button {
             Deneye Başla
         </button>
 
+        <div id="error"></div>
+
     </div>
 
+
+    <!-- RESİM EKRANI -->
 
     <div id="imageArea">
 
@@ -143,18 +170,22 @@ button {
 
         </div>
 
-        <div id="error"></div>
+        <div id="imageError" style="color:#ff7777;"></div>
 
     </div>
 
+
+    <!-- BİTİŞ EKRANI -->
 
     <div id="finished" style="display:none">
 
         <p>Katılımınız için teşekkür ederiz.</p>
 
         <button class="start" onclick="downloadResults()">
-            Sonuçları İndir
+            Excel Sonuçlarını İndir
         </button>
+
+        <div id="downloadError" style="color:#ff7777;"></div>
 
     </div>
 
@@ -162,6 +193,10 @@ button {
 
 
 <script>
+
+// ===================================
+// RESİMLER
+// ===================================
 
 // 180 ÖĞRENME RESMİ
 
@@ -179,13 +214,24 @@ const falseImages = Array.from(
 );
 
 
+// ===================================
+// DEĞİŞKENLER
+// ===================================
+
+let participantName = "";
+
 let testImages = [];
+
 let currentIndex = 0;
+
 let results = [];
+
 let testStartTime;
 
 
-// KARIŞTIRMA
+// ===================================
+// KARIŞTIRMA FONKSİYONU
+// ===================================
 
 function shuffle(array) {
 
@@ -203,9 +249,25 @@ function shuffle(array) {
 }
 
 
+// ===================================
 // DENEYİ BAŞLAT
+// ===================================
 
 function startExperiment() {
+
+    participantName =
+        document.getElementById("participantName").value.trim();
+
+    if (!participantName) {
+
+        document.getElementById("error").innerText =
+            "Lütfen katılımcı kodunu giriniz.";
+
+        return;
+
+    }
+
+    document.getElementById("error").innerText = "";
 
     document.getElementById("intro").style.display = "none";
 
@@ -213,12 +275,16 @@ function startExperiment() {
 
     document.getElementById("stageTitle").innerText = "";
 
+    document.getElementById("question").innerText = "";
+
     showStudyImages();
 
 }
 
 
+// ===================================
 // 1. AŞAMA: 180 RESİM
+// ===================================
 
 async function showStudyImages() {
 
@@ -229,19 +295,23 @@ async function showStudyImages() {
         document.getElementById("progress").innerText =
             `${i + 1} / 180`;
 
+        document.getElementById("imageError").innerText = "";
+
         try {
 
             await new Promise((resolve, reject) => {
 
                 img.onload = resolve;
+
                 img.onerror = reject;
+
                 img.src = studyImages[i];
 
             });
 
         } catch {
 
-            document.getElementById("error").innerText =
+            document.getElementById("imageError").innerText =
                 "Resim yüklenemedi: " + studyImages[i];
 
             return;
@@ -257,7 +327,9 @@ async function showStudyImages() {
 }
 
 
-// 2. AŞAMA
+// ===================================
+// 2. AŞAMA: 40 RESİMLİK TEST
+// ===================================
 
 function startRecognitionTest() {
 
@@ -266,37 +338,63 @@ function startRecognitionTest() {
     document.getElementById("question").innerText =
         "Bu resmi daha önce gördünüz mü?";
 
-    document.getElementById("buttons").style.display = "block";
+    document.getElementById("buttons").style.display = "none";
 
-    const oldImages = studyImages.map(name => ({
+
+    // 180 ESKİ RESİM ARASINDAN RASTGELE 20 RESİM
+
+    const selectedOldImages = shuffle(studyImages).slice(0, 20);
+
+    const oldImages = selectedOldImages.map(name => ({
+
         name: name,
+
         type: "old"
+
     }));
+
+
+    // 20 YENİ RESİM
 
     const newImages = falseImages.map(name => ({
+
         name: name,
+
         type: "new"
+
     }));
 
+
+    // TOPLAM 40 RESİMİ KARIŞTIR
+
     testImages = shuffle([
+
         ...oldImages,
+
         ...newImages
+
     ]);
 
+
     currentIndex = 0;
+
+    results = [];
 
     showTestImage();
 
 }
 
 
-// TEST RESMİ
+// ===================================
+// TEST RESMİNİ GÖSTER
+// ===================================
 
 function showTestImage() {
 
     if (currentIndex >= testImages.length) {
 
         finishExperiment();
+
         return;
 
     }
@@ -305,12 +403,14 @@ function showTestImage() {
 
     const img = document.getElementById("experimentImage");
 
-    document.getElementById("progress").innerText =
-        `${currentIndex + 1} / 200`;
 
-    document.getElementById("error").innerText = "";
+    document.getElementById("progress").innerText =
+        `${currentIndex + 1} / 40`;
+
+    document.getElementById("imageError").innerText = "";
 
     document.getElementById("buttons").style.display = "none";
+
 
     img.onload = function() {
 
@@ -323,19 +423,23 @@ function showTestImage() {
 
     };
 
+
     img.onerror = function() {
 
-        document.getElementById("error").innerText =
+        document.getElementById("imageError").innerText =
             "Resim bulunamadı: " + item.name;
 
     };
+
 
     img.src = item.name;
 
 }
 
 
-// CEVAP
+// ===================================
+// KATILIMCI CEVABI
+// ===================================
 
 function answer(response) {
 
@@ -343,7 +447,10 @@ function answer(response) {
 
     const reactionTime = Date.now() - testStartTime;
 
+
     results.push({
+
+        participant: participantName,
 
         image: item.name,
 
@@ -352,12 +459,15 @@ function answer(response) {
         response: response ? "Gördüm" : "Görmedim",
 
         correct:
+
             (item.type === "old" && response) ||
+
             (item.type === "new" && !response),
 
         reactionTime: reactionTime
 
     });
+
 
     currentIndex++;
 
@@ -366,7 +476,9 @@ function answer(response) {
 }
 
 
-// BİTİR
+// ===================================
+// DENEYİ BİTİR
+// ===================================
 
 function finishExperiment() {
 
@@ -377,33 +489,86 @@ function finishExperiment() {
 }
 
 
-// CSV İNDİR
+// ===================================
+// EXCEL SONUÇLARINI İNDİR
+// ===================================
 
 function downloadResults() {
 
-    let csv = "Resim,Gercek_Durum,Cevap,Dogruluk,Tepki_Suresi_ms\n";
+    if (typeof XLSX === "undefined") {
 
-    results.forEach(r => {
+        document.getElementById("downloadError").innerText =
+            "Excel kütüphanesi yüklenemedi. İnternet bağlantınızı kontrol ediniz.";
 
-        csv +=
-            `${r.image},${r.actualType},${r.response},${r.correct},${r.reactionTime}\n`;
+        return;
 
-    });
+    }
 
-    const blob = new Blob(
-        ["\uFEFF" + csv],
-        {type: "text/csv;charset=utf-8;"}
+
+    const excelData = results.map((r, index) => ({
+
+        "Katılımcı Kodu": r.participant,
+
+        "Soru No": index + 1,
+
+        "Resim": r.image,
+
+        "Gerçek Durum": r.actualType === "old" ? "Eski" : "Yeni",
+
+        "Katılımcı Cevabı": r.response,
+
+        "Doğru Cevap": r.correct ? "Doğru" : "Yanlış",
+
+        "Tepki Süresi (ms)": r.reactionTime
+
+    }));
+
+
+    // EXCEL ÇALIŞMA KİTABI
+
+    const worksheet = XLSX.utils.json_to_sheet(excelData);
+
+    const workbook = XLSX.utils.book_new();
+
+    XLSX.utils.book_append_sheet(
+        workbook,
+        worksheet,
+        "Deney Sonuçları"
     );
 
-    const link = document.createElement("a");
 
-    link.href = URL.createObjectURL(blob);
+    // SÜTUN GENİŞLİKLERİ
 
-    link.download = "Deney_Sonuclari.csv";
+    worksheet["!cols"] = [
 
-    link.click();
+        {wch: 18},
 
-    URL.revokeObjectURL(link.href);
+        {wch: 12},
+
+        {wch: 18},
+
+        {wch: 16},
+
+        {wch: 20},
+
+        {wch: 15},
+
+        {wch: 22}
+
+    ];
+
+
+    // DOSYA ADI
+
+    const safeName = participantName.replace(
+        /[^a-zA-Z0-9ğüşöçıİĞÜŞÖÇ_-]/g,
+        "_"
+    );
+
+    XLSX.writeFile(
+        workbook,
+        `Deney_Sonuclari_${safeName}.xlsx`
+    );
 
 }
 

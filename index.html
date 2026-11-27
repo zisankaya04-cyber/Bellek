@@ -5,12 +5,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>DRM Bellek Deneyi</title>
+<title></title>
 
 <style>
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
     margin: 0;
@@ -27,11 +25,6 @@ body {
 .container {
     width: 95%;
     max-width: 850px;
-}
-
-h1 {
-    font-size: 30px;
-    margin-bottom: 20px;
 }
 
 p {
@@ -105,8 +98,6 @@ button {
 
     <div id="intro">
 
-        <h1>DRM Bellek Deneyi</h1>
-
         <p>
         Deneye başlamadan önce yönergeleri dikkatlice okuyunuz.
         </p>
@@ -126,7 +117,6 @@ button {
         </button>
 
     </div>
-
 
     <div id="imageArea">
 
@@ -154,10 +144,7 @@ button {
 
     </div>
 
-
     <div id="finished" style="display:none">
-
-        <h1>Deney Tamamlandı</h1>
 
         <p>Katılımınız için teşekkür ederiz.</p>
 
@@ -169,13 +156,9 @@ button {
 
 </div>
 
-
 <script>
 
-// ---------------------------------
 // 180 ÖĞRENME RESMİ
-// Resim1.jpg - Resim180.jpg
-// ---------------------------------
 
 const studyImages = Array.from(
     {length: 180},
@@ -183,9 +166,7 @@ const studyImages = Array.from(
 );
 
 
-// ---------------------------------
-// 20 YENİ (ÇELDİRİCİ) RESİM
-// ---------------------------------
+// 20 YENİ RESİM
 
 const falseImages = Array.from(
     {length: 20},
@@ -193,20 +174,13 @@ const falseImages = Array.from(
 );
 
 
-// ---------------------------------
-// DEĞİŞKENLER
-// ---------------------------------
-
 let testImages = [];
 let currentIndex = 0;
 let results = [];
-
 let testStartTime;
 
 
-// ---------------------------------
-// KARIŞTIRMA FONKSİYONU
-// ---------------------------------
+// KARIŞTIRMA
 
 function shuffle(array) {
 
@@ -224,9 +198,7 @@ function shuffle(array) {
 }
 
 
-// ---------------------------------
 // DENEYİ BAŞLAT
-// ---------------------------------
 
 function startExperiment() {
 
@@ -235,17 +207,14 @@ function startExperiment() {
     document.getElementById("imageArea").style.display = "block";
 
     document.getElementById("stageTitle").innerText =
-        "1. Aşama: Resimleri İnceleyiniz";
+        "1. Aşama";
 
     showStudyImages();
 
 }
 
 
-// ---------------------------------
 // 1. AŞAMA: 180 RESİM
-// HER RESİM 2 SANİYE
-// ---------------------------------
 
 async function showStudyImages() {
 
@@ -254,16 +223,14 @@ async function showStudyImages() {
     for (let i = 0; i < studyImages.length; i++) {
 
         document.getElementById("progress").innerText =
-            `Resim ${i + 1} / 180`;
+            `${i + 1} / 180`;
 
         try {
 
             await new Promise((resolve, reject) => {
 
                 img.onload = resolve;
-
                 img.onerror = reject;
-
                 img.src = studyImages[i];
 
             });
@@ -286,14 +253,12 @@ async function showStudyImages() {
 }
 
 
-// ---------------------------------
-// 2. AŞAMA: TANIMA TESTİ
-// ---------------------------------
+// 2. AŞAMA
 
 function startRecognitionTest() {
 
     document.getElementById("stageTitle").innerText =
-        "2. Aşama: Tanıma Testi";
+        "2. Aşama";
 
     document.getElementById("question").innerText =
         "Bu resmi daha önce gördünüz mü?";
@@ -322,16 +287,13 @@ function startRecognitionTest() {
 }
 
 
-// ---------------------------------
-// TEST RESMİNİ GÖSTER
-// ---------------------------------
+// TEST RESMİ
 
 function showTestImage() {
 
     if (currentIndex >= testImages.length) {
 
         finishExperiment();
-
         return;
 
     }
@@ -341,7 +303,7 @@ function showTestImage() {
     const img = document.getElementById("experimentImage");
 
     document.getElementById("progress").innerText =
-        `Resim ${currentIndex + 1} / 200`;
+        `${currentIndex + 1} / 200`;
 
     document.getElementById("error").innerText = "";
 
@@ -370,9 +332,7 @@ function showTestImage() {
 }
 
 
-// ---------------------------------
-// KATILIMCI CEVABI
-// ---------------------------------
+// CEVAP
 
 function answer(response) {
 
@@ -403,9 +363,7 @@ function answer(response) {
 }
 
 
-// ---------------------------------
-// DENEYİ BİTİR
-// ---------------------------------
+// BİTİR
 
 function finishExperiment() {
 
@@ -416,9 +374,7 @@ function finishExperiment() {
 }
 
 
-// ---------------------------------
-// SONUÇLARI CSV OLARAK İNDİR
-// ---------------------------------
+// CSV İNDİR
 
 function downloadResults() {
 
@@ -440,7 +396,7 @@ function downloadResults() {
 
     link.href = URL.createObjectURL(blob);
 
-    link.download = "DRM_Deney_Sonuclari.csv";
+    link.download = "Deney_Sonuclari.csv";
 
     link.click();
 

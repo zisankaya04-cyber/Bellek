@@ -62,6 +62,11 @@ button {
     color: #111;
 }
 
+.skip {
+    background: #5276b9;
+    color: white;
+}
+
 .yes {
     background: #38a879;
     color: white;
@@ -139,6 +144,12 @@ button {
 
         <button class="start" onclick="startExperiment()">
             Deneye Başla
+        </button>
+
+        <br>
+
+        <button class="skip" onclick="skipStudyPhase()">
+            Öğrenme Aşamasını Atla
         </button>
 
         <div id="error"></div>
@@ -283,6 +294,39 @@ function startExperiment() {
 
 
 // ===================================
+// ÖĞRENME AŞAMASINI ATLA
+// ===================================
+
+function skipStudyPhase() {
+
+    participantName =
+        document.getElementById("participantName").value.trim();
+
+    if (!participantName) {
+
+        document.getElementById("error").innerText =
+            "Lütfen katılımcı kodunu giriniz.";
+
+        return;
+
+    }
+
+    document.getElementById("error").innerText = "";
+
+    document.getElementById("intro").style.display = "none";
+
+    document.getElementById("imageArea").style.display = "block";
+
+    document.getElementById("stageTitle").innerText = "";
+
+    document.getElementById("question").innerText = "";
+
+    startRecognitionTest();
+
+}
+
+
+// ===================================
 // 1. AŞAMA: 180 RESİM
 // ===================================
 
@@ -365,7 +409,7 @@ function startRecognitionTest() {
     }));
 
 
-    // TOPLAM 40 RESİMİ KARIŞTIR
+    // TOPLAM 40 RESMİ KARIŞTIR
 
     testImages = shuffle([
 

@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -209,44 +208,20 @@ button {
 // RESİMLER
 // ===================================
 
-// 180 ÖĞRENME RESMİ + 37 EK ÖĞRENME RESMİ
+// 180 ÖĞRENME RESMİ
 
-const studyImages = [
-    ...Array.from(
-        {length: 180},
-        (_, i) => `Resim${i + 1}.jpg`
-    ),
-
-    ...Array.from(
-        {length: 37},
-        (_, i) => `resimm${i + 1}.jpg`
-    )
-];
-
-
-// 30 YENİ RESİM
-
-const falseImages = Array.from(
-    {length: 30},
-    (_, i) => `yanlis${i + 1}.jpg`
+const studyImages = Array.from(
+    {length: 180},
+    (_, i) => `Resim${i + 1}.jpg`
 );
 
 
-// TESTTE BELİRLİ YANLIŞ RESİMLERİN HEMEN
-// ARDINDAN GÖSTERİLECEK ÖĞRENME RESİMLERİ
+// 20 YENİ RESİM
 
-const insertedOldImages = {
-    21: "resimm8.jpg",
-    22: "resimm25.jpg",
-    23: "resimm28.jpg",
-    24: "resimm14.jpg",
-    25: "resimm13.jpg",
-    26: "resimm15.jpg",
-    27: "resimm37.jpg",
-    28: "resimm32.jpg",
-    29: "resimm1.jpg",
-    30: "resimm12.jpg"
-};
+const falseImages = Array.from(
+    {length: 20},
+    (_, i) => `yanlis${i + 1}.jpg`
+);
 
 
 // ===================================
@@ -351,7 +326,7 @@ function skipStudyPhase() {
 
 
 // ===================================
-// 1. AŞAMA: 217 RESİM
+// 1. AŞAMA: 180 RESİM
 // ===================================
 
 async function showStudyImages() {
@@ -361,7 +336,7 @@ async function showStudyImages() {
     for (let i = 0; i < studyImages.length; i++) {
 
         document.getElementById("progress").innerText =
-            `${i + 1} / ${studyImages.length}`;
+            `${i + 1} / 180`;
 
         document.getElementById("imageError").innerText = "";
 
@@ -409,41 +384,39 @@ function startRecognitionTest() {
     document.getElementById("buttons").style.display = "none";
 
 
-    // 30 YANLIŞ RESİM VE BELİRLENEN SIRALARDA
-    // EKLENEN 10 ESKİ RESİM
+    // 180 ESKİ RESİM ARASINDAN RASTGELE 20 RESİM
 
-    testImages = [];
+    const selectedOldImages = shuffle(studyImages).slice(0, 20);
 
-    falseImages.forEach((name, index) => {
+    const oldImages = selectedOldImages.map(name => ({
 
-        const falseNumber = index + 1;
+        name: name,
 
-        // Önce yanlış resmi ekle
+        type: "old"
 
-        testImages.push({
-
-            name: name,
-
-            type: "new"
-
-        });
+    }));
 
 
-        // Ardından belirtilen eski resmi ekle
+    // 20 YENİ RESİM
 
-        if (insertedOldImages[falseNumber]) {
+    const newImages = falseImages.map(name => ({
 
-            testImages.push({
+        name: name,
 
-                name: insertedOldImages[falseNumber],
+        type: "new"
 
-                type: "old"
+    }));
 
-            });
 
-        }
+    // TOPLAM 40 RESMİ KARIŞTIR
 
-    });
+    testImages = shuffle([
+
+        ...oldImages,
+
+        ...newImages
+
+    ]);
 
 
     currentIndex = 0;
@@ -475,7 +448,7 @@ function showTestImage() {
 
 
     document.getElementById("progress").innerText =
-        `${currentIndex + 1} / ${testImages.length}`;
+        `${currentIndex + 1} / 40`;
 
     document.getElementById("imageError").innerText = "";
 

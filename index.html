@@ -209,20 +209,44 @@ button {
 // RESİMLER
 // ===================================
 
-// 180 ÖĞRENME RESMİ
+// 180 ÖĞRENME RESMİ + 37 EK ÖĞRENME RESMİ
 
-const studyImages = Array.from(
-    {length: 180},
-    (_, i) => `Resim${i + 1}.jpg`
-);
+const studyImages = [
+    ...Array.from(
+        {length: 180},
+        (_, i) => `Resim${i + 1}.jpg`
+    ),
+
+    ...Array.from(
+        {length: 37},
+        (_, i) => `resimm${i + 1}.jpg`
+    )
+];
 
 
-// 20 YENİ RESİM
+// 30 YENİ RESİM
 
 const falseImages = Array.from(
-    {length: 20},
+    {length: 30},
     (_, i) => `yanlis${i + 1}.jpg`
 );
+
+
+// TESTTE BELİRLİ YANLIŞ RESİMLERİN HEMEN
+// ARDINDAN GÖSTERİLECEK ÖĞRENME RESİMLERİ
+
+const insertedOldImages = {
+    21: "resimm8.jpg",
+    22: "resimm25.jpg",
+    23: "resimm28.jpg",
+    24: "resimm14.jpg",
+    25: "resimm13.jpg",
+    26: "resimm15.jpg",
+    27: "resimm37.jpg",
+    28: "resimm32.jpg",
+    29: "resimm1.jpg",
+    30: "resimm12.jpg"
+};
 
 
 // ===================================
@@ -327,7 +351,7 @@ function skipStudyPhase() {
 
 
 // ===================================
-// 1. AŞAMA: 180 RESİM
+// 1. AŞAMA: 217 RESİM
 // ===================================
 
 async function showStudyImages() {
@@ -337,7 +361,7 @@ async function showStudyImages() {
     for (let i = 0; i < studyImages.length; i++) {
 
         document.getElementById("progress").innerText =
-            `${i + 1} / 180`;
+            `${i + 1} / ${studyImages.length}`;
 
         document.getElementById("imageError").innerText = "";
 
@@ -385,39 +409,41 @@ function startRecognitionTest() {
     document.getElementById("buttons").style.display = "none";
 
 
-    // 180 ESKİ RESİM ARASINDAN RASTGELE 20 RESİM
+    // 30 YANLIŞ RESİM VE BELİRLENEN SIRALARDA
+    // EKLENEN 10 ESKİ RESİM
 
-    const selectedOldImages = shuffle(studyImages).slice(0, 20);
+    testImages = [];
 
-    const oldImages = selectedOldImages.map(name => ({
+    falseImages.forEach((name, index) => {
 
-        name: name,
+        const falseNumber = index + 1;
 
-        type: "old"
+        // Önce yanlış resmi ekle
 
-    }));
+        testImages.push({
 
+            name: name,
 
-    // 20 YENİ RESİM
+            type: "new"
 
-    const newImages = falseImages.map(name => ({
-
-        name: name,
-
-        type: "new"
-
-    }));
+        });
 
 
-    // TOPLAM 40 RESMİ KARIŞTIR
+        // Ardından belirtilen eski resmi ekle
 
-    testImages = shuffle([
+        if (insertedOldImages[falseNumber]) {
 
-        ...oldImages,
+            testImages.push({
 
-        ...newImages
+                name: insertedOldImages[falseNumber],
 
-    ]);
+                type: "old"
+
+            });
+
+        }
+
+    });
 
 
     currentIndex = 0;
@@ -449,7 +475,7 @@ function showTestImage() {
 
 
     document.getElementById("progress").innerText =
-        `${currentIndex + 1} / 40`;
+        `${currentIndex + 1} / ${testImages.length}`;
 
     document.getElementById("imageError").innerText = "";
 
